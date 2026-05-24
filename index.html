@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Coin Merchant</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold2: #FFA500;
+    --cyan: #00FFFF;
+    --purple: #9B30FF;
+    --bg: #020010;
+    --green: #00FF88;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #fff;
+  }
+
+  /* ── Canvas starfield ── */
+  #space {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* ── Content ── */
+  .wrapper {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px 60px;
+  }
+
+  /* ── Glowing card ── */
+  .card {
+    background: linear-gradient(145deg, rgba(10,0,40,0.85), rgba(30,0,60,0.75));
+    border: 1px solid rgba(155,48,255,0.4);
+    border-radius: 24px;
+    padding: 48px 40px 44px;
+    max-width: 560px;
+    width: 100%;
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 0 40px rgba(155,48,255,0.25),
+      0 0 80px rgba(0,255,255,0.07),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: cardFloat 4s ease-in-out infinite;
+  }
+
+  @keyframes cardFloat {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  /* ── Crown icon ── */
+  .crown {
+    text-align: center;
+    font-size: 3rem;
+    margin-bottom: 8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { filter: drop-shadow(0 0 8px #FFD700); }
+    50%      { filter: drop-shadow(0 0 24px #FFD700) drop-shadow(0 0 48px #FFA500); }
+  }
+
+  /* ── Name ── */
+  .name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 900;
+    text-align: center;
+    background: linear-gradient(90deg, #FFD700, #FF8C00, #FFD700, #FFF0A0, #FFD700);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  @keyframes shimmer {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  /* ── Role badge ── */
+  .role {
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--cyan), var(--purple), var(--cyan));
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+    margin-bottom: 28px;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), var(--purple), transparent);
+    margin: 0 0 26px;
+    animation: glow-line 2s ease-in-out infinite;
+  }
+  @keyframes glow-line {
+    0%,100% { opacity: 0.5; }
+    50%      { opacity: 1; box-shadow: 0 0 8px var(--cyan); }
+  }
+
+  /* ── Subtitle ── */
+  .subtitle {
+    text-align: center;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+  .subtitle span {
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 600;
+  }
+
+  /* ── Rate blocks ── */
+  .rates-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .rate-block {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 14px;
+    padding: 16px 14px;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .rate-block:hover {
+    transform: scale(1.04);
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(255,215,0,0.2);
+  }
+  .rate-block .label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 6px;
+    font-family: 'Orbitron', sans-serif;
+  }
+  .rate-block .amount {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), #fff5c0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .rate-block .price {
+    font-size: 0.85rem;
+    color: var(--green);
+    font-weight: 600;
+    margin-top: 3px;
+  }
+
+  /* ── Withdraw block ── */
+  .withdraw-block {
+    background: rgba(0,255,136,0.05);
+    border: 1px solid rgba(0,255,136,0.25);
+    border-radius: 14px;
+    padding: 14px 18px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .withdraw-block .w-label {
+    font-size: 0.68rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 5px;
+    font-family: 'Orbitron', sans-serif;
+  }
+  .withdraw-block .w-rate {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--green), #80ffcc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── WhatsApp button ── */
+  .wa-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 24px;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(37,211,102,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .wa-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: sweep 2.5s ease-in-out infinite;
+  }
+  @keyframes sweep {
+    0%   { transform: translateX(-100%); }
+    60%  { transform: translateX(100%); }
+    100% { transform: translateX(100%); }
+  }
+  .wa-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 32px rgba(37,211,102,0.6);
+  }
+  .wa-btn svg { flex-shrink: 0; }
+
+  /* ── Bottom number ── */
+  .number {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="space"></canvas>
+
+<div class="wrapper">
+  <div class="card">
+    <div class="crown">👑</div>
+    <div class="name"><strong>STAR</strong></div>
+    <div class="role">⭐ Star Coin Seller &nbsp;·&nbsp; Merchant &nbsp;·&nbsp; Country Admin ⭐</div>
+    <div class="divider"></div>
+
+    <p class="subtitle">
+      To <span>Purchase Coins</span> or to <span>Withdraw</span>,<br>
+      contact us directly on WhatsApp
+    </p>
+
+    <!-- Purchase Rates -->
+    <div class="rates-grid">
+      <div class="rate-block">
+        <div class="label">💰 Purchase</div>
+        <div class="amount">1 Million</div>
+        <div class="price">PKR 33,000</div>
+      </div>
+      <div class="rate-block">
+        <div class="label">💰 Purchase</div>
+        <div class="amount">100K Coins</div>
+        <div class="price">PKR 3,300</div>
+      </div>
+    </div>
+
+    <!-- Withdraw Rate -->
+    <div class="withdraw-block">
+      <div class="w-label">💸 Withdraw Rate</div>
+      <div class="w-rate">1 USD = 280 PKR</div>
+    </div>
+
+    <!-- WhatsApp Button -->
+    <a class="wa-btn" href="https://wa.me/923360855558" target="_blank" rel="noopener">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#fff" d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.46 1.65 6.33L3 29l6.87-1.62A12.93 12.93 0 0016 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm0 23.8a10.73 10.73 0 01-5.46-1.49l-.39-.23-4.08.96.99-3.97-.25-.41A10.72 10.72 0 015.2 16C5.2 10.04 10.04 5.2 16 5.2S26.8 10.04 26.8 16 21.96 26.8 16 26.8zm5.88-8.02c-.32-.16-1.9-.94-2.2-1.04-.29-.11-.5-.16-.71.16-.21.32-.82 1.04-1.01 1.26-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.18-.32-.02-.5.14-.66.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.71-1.71-.97-2.34-.26-.62-.52-.53-.71-.54h-.6c-.21 0-.54.08-.82.4-.29.32-1.1 1.07-1.1 2.62s1.12 3.04 1.28 3.25c.16.21 2.21 3.37 5.35 4.73.75.32 1.33.51 1.78.66.75.24 1.43.2 1.97.12.6-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.18-1.53-.08-.13-.29-.21-.61-.37z"/>
+      </svg>
+      Chat on WhatsApp
+    </a>
+    <div class="number">+92 336 0855558</div>
+  </div>
+</div>
+
+<script>
+// ── Starfield + Spaceships ──────────────────────────────────────────
+const canvas = document.getElementById('space');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Stars
+const NUM_STARS = 220;
+const stars = Array.from({ length: NUM_STARS }, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  r: Math.random() * 1.6 + 0.2,
+  speed: Math.random() * 0.4 + 0.1,
+  alpha: Math.random(),
+  dAlpha: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+}));
+
+// Spaceships
+function makeShip() {
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  return {
+    x: dir === 1 ? -120 : canvas.width + 120,
+    y: Math.random() * canvas.height * 0.85 + 20,
+    speed: (Math.random() * 1.2 + 0.6) * dir,
+    scale: Math.random() * 0.7 + 0.5,
+    trail: [],
+    color: ['#00FFFF','#FFD700','#9B30FF','#FF6B6B'][Math.floor(Math.random()*4)],
+  };
+}
+
+const ships = [makeShip(), makeShip()];
+let shipTimer = 0;
+
+function drawShip(s) {
+  ctx.save();
+  ctx.translate(s.x, s.y);
+  ctx.scale(s.scale * (s.speed > 0 ? 1 : -1), s.scale);
+
+  // Exhaust trail
+  for (let i = s.trail.length - 1; i >= 0; i--) {
+    const t = s.trail[i];
+    const age = (s.trail.length - i) / s.trail.length;
+    ctx.beginPath();
+    ctx.arc(t.x - s.x, t.y - s.y, 3 * (1 - age), 0, Math.PI*2);
+    ctx.fillStyle = `rgba(${hexToRgb(s.color)},${(1 - age) * 0.5})`;
+    ctx.fill();
+  }
+
+  // Body
+  ctx.beginPath();
+  ctx.moveTo(30, 0);
+  ctx.lineTo(-20, -12);
+  ctx.lineTo(-28, 0);
+  ctx.lineTo(-20, 12);
+  ctx.closePath();
+  ctx.fillStyle = s.color;
+  ctx.shadowColor = s.color;
+  ctx.shadowBlur = 14;
+  ctx.fill();
+
+  // Cockpit
+  ctx.beginPath();
+  ctx.ellipse(8, 0, 9, 6, 0, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fill();
+
+  // Wing
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.lineTo(-18, -24);
+  ctx.lineTo(-22, -12);
+  ctx.closePath();
+  ctx.fillStyle = s.color;
+  ctx.globalAlpha = 0.7;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, 12);
+  ctx.lineTo(-18, 24);
+  ctx.lineTo(-22, 12);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function drawStar(x, y, spikes, outerR, innerR, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  let rot = (Math.PI / 2) * 3;
+  const step = Math.PI / spikes;
+  ctx.moveTo(0, -outerR);
+  for (let i = 0; i < spikes; i++) {
+    ctx.lineTo(Math.cos(rot)*outerR, Math.sin(rot)*outerR);
+    rot += step;
+    ctx.lineTo(Math.cos(rot)*innerR, Math.sin(rot)*innerR);
+    rot += step;
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10;
+  ctx.fill();
+  ctx.restore();
+}
+
+let t = 0;
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  t++;
+
+  // Draw twinkling stars (some as star shapes)
+  stars.forEach((s, i) => {
+    s.x -= s.speed * 0.15;
+    if (s.x < -5) s.x = canvas.width + 5;
+    s.alpha += s.dAlpha;
+    if (s.alpha > 1 || s.alpha < 0) s.dAlpha *= -1;
+
+    ctx.globalAlpha = Math.max(0, Math.min(1, s.alpha));
+    if (i % 25 === 0) {
+      drawStar(s.x, s.y, 4, s.r * 3, s.r * 1.2, '#FFD700');
+    } else {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#aaddff';
+      ctx.shadowBlur = 4;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+  });
+
+  // Spaceships
+  shipTimer++;
+  if (shipTimer > 320) {
+    ships.push(makeShip());
+    shipTimer = 0;
+  }
+
+  for (let i = ships.length - 1; i >= 0; i--) {
+    const s = ships[i];
+    s.trail.push({ x: s.x, y: s.y });
+    if (s.trail.length > 40) s.trail.shift();
+    s.x += s.speed;
+    drawShip(s);
+    if (s.x > canvas.width + 150 || s.x < -150) ships.splice(i, 1);
+  }
+
+  // Occasional shooting star
+  if (t % 180 === 0) {
+    const sx = Math.random() * canvas.width;
+    const sy = Math.random() * canvas.height * 0.5;
+    const grad = ctx.createLinearGradient(sx, sy, sx + 120, sy + 40);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(1, 'rgba(255,255,255,0.8)');
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + 120, sy + 40);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
